@@ -2,10 +2,6 @@ package memcached
 
 import (
 	"context"
-	"fmt"
-	"strings"
-
-	"github.com/bradfitz/gomemcache/memcache"
 )
 
 // Config is the Memcached checker configuration settings container.
@@ -18,21 +14,9 @@ type Config struct {
 // - connection establishing
 // - doing the PING command and verifying the response
 func New(config Config) func(ctx context.Context) error {
+	_ = "STUB: not implemented"
 	// support all DSN formats (for backward compatibility) - with and w/out schema and path part:
 	// - memcached://localhost:11211/
 	// - localhost:11211
-	memcachedDSN := strings.TrimPrefix(config.DSN, "memcached://")
-	memcachedDSN = strings.TrimSuffix(memcachedDSN, "/")
-
-	return func(_ context.Context) error {
-		mdb := memcache.New(memcachedDSN)
-
-		err := mdb.Ping()
-
-		if err != nil {
-			return fmt.Errorf("memcached ping failed: %w", err)
-		}
-
-		return nil
-	}
+	return nil
 }

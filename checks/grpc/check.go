@@ -2,11 +2,9 @@ package grpc
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/health/grpc_health_v1"
 )
 
 const defaultCheckTimeout = 5 * time.Second
@@ -25,35 +23,6 @@ type Config struct {
 }
 
 // New creates new gRPC health check
-func New(config Config) func(ctx context.Context) error {
-	if config.CheckTimeout == 0 {
-		config.CheckTimeout = defaultCheckTimeout
-	}
+func New(config Config) func(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
 
-	return func(ctx context.Context) error {
-		// Set up a connection to the gRPC server
-		conn, err := grpc.Dial(config.Target, config.DialOptions...)
-		if err != nil {
-			return fmt.Errorf("gRPC health check failed on connect: %w", err)
-		}
-		defer conn.Close()
-
-		healthClient := grpc_health_v1.NewHealthClient(conn)
-
-		ctx, cancel := context.WithTimeout(ctx, config.CheckTimeout)
-		defer cancel()
-
-		res, err := healthClient.Check(ctx, &grpc_health_v1.HealthCheckRequest{
-			Service: config.Service,
-		})
-		if err != nil {
-			return fmt.Errorf("gRPC health check failed on check call: %w", err)
-		}
-
-		if res.GetStatus() != grpc_health_v1.HealthCheckResponse_SERVING {
-			return fmt.Errorf("gRPC service reported as non-serving: %q", res.GetStatus().String())
-		}
-
-		return nil
-	}
-}
+// Set up a connection to the gRPC server

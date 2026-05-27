@@ -2,12 +2,7 @@ package mongo
 
 import (
 	"context"
-	"fmt"
 	"time"
-
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
-	"go.mongodb.org/mongo-driver/mongo/readpref"
 )
 
 const (
@@ -32,54 +27,6 @@ type Config struct {
 // New creates new MongoDB health check that verifies the following:
 // - connection establishing
 // - doing the ping command
-func New(config Config) func(ctx context.Context) error {
-	if config.TimeoutConnect == 0 {
-		config.TimeoutConnect = defaultTimeoutConnect
-	}
+func New(config Config) func(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
 
-	if config.TimeoutDisconnect == 0 {
-		config.TimeoutDisconnect = defaultTimeoutDisconnect
-	}
-
-	if config.TimeoutPing == 0 {
-		config.TimeoutPing = defaultTimeoutPing
-	}
-
-	return func(ctx context.Context) (checkErr error) {
-		client, err := mongo.NewClient(options.Client().ApplyURI(config.DSN))
-		if err != nil {
-			checkErr = fmt.Errorf("mongoDB health check failed on client creation: %w", err)
-			return
-		}
-
-		ctxConn, cancelConn := context.WithTimeout(ctx, config.TimeoutConnect)
-		defer cancelConn()
-
-		err = client.Connect(ctxConn)
-		if err != nil {
-			checkErr = fmt.Errorf("mongoDB health check failed on connect: %w", err)
-			return
-		}
-
-		defer func() {
-			ctxDisc, cancelDisc := context.WithTimeout(ctx, config.TimeoutDisconnect)
-			defer cancelDisc()
-
-			// override checkErr only if there were no other errors
-			if err := client.Disconnect(ctxDisc); err != nil && checkErr == nil {
-				checkErr = fmt.Errorf("mongoDB health check failed on closing connection: %w", err)
-			}
-		}()
-
-		ctxPing, cancelPing := context.WithTimeout(ctx, config.TimeoutPing)
-		defer cancelPing()
-
-		err = client.Ping(ctxPing, readpref.Primary())
-		if err != nil {
-			checkErr = fmt.Errorf("mongoDB health check failed on ping: %w", err)
-			return
-		}
-
-		return
-	}
-}
+// override checkErr only if there were no other errors
